@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests -v
+valid=$(python3 -B -m bot_signature_check --now 1767225600 samples/valid.json)
+[[ "$valid" == *"4d6a57d1cd24e01713bec9595855e57001755d890fe8acdd3da679f2da1b1fe2"* ]]
+[[ "$valid" == *"not verified offline: signature value, key directory, key ownership" ]]
+status=0
+fail=$(python3 -B -m bot_signature_check --now 1767225600 samples/fail.json) || status=$?
+[[ $status == 1 ]]
+[[ "$fail" == *"not verified offline: signature value, key directory, key ownership" ]]
+status=0
+python3 -B -m bot_signature_check samples/valid.json >/dev/null 2>&1 || status=$?
+[[ $status == 2 ]]
+[[ -z $(find . -type d -name __pycache__ -print -quit) ]]
